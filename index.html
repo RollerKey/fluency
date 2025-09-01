@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Akış: Konuşma Terapisi</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        .level-card {
+            transition: transform 0.2s ease-in-out, box-shadow 0.2s ease-in-out;
+        }
+        .level-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+        }
+    </style>
+</head>
+<body class="bg-slate-100 dark:bg-slate-900 text-slate-800 dark:text-slate-200 flex items-center justify-center min-h-screen p-4">
+
+    <div class="w-full max-w-4xl mx-auto">
+        <header class="text-center mb-8">
+            <h1 class="text-4xl md:text-5xl font-bold text-blue-600 dark:text-blue-400">Akış</h1>
+            <p class="text-lg text-slate-500 dark:text-slate-400 mt-2">Konuşman Kendi Akışını Bulsun</p>
+        </header>
+
+        <main id="app-container" class="bg-white dark:bg-slate-800 rounded-xl shadow-lg p-6 md:p-8">
+
+            <!-- Seviye Seçim Ekranı -->
+            <div id="level-selection-screen">
+                <div class="flex justify-between items-center mb-6">
+                    <h2 class="text-2xl font-bold">Egzersiz Seviyeleri</h2>
+                    <button id="reset-progress-btn" class="text-sm text-slate-500 hover:text-red-500 transition-colors">İlerlemeyi Sıfırla</button>
+                </div>
+                <div id="level-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+                    <!-- Seviye kartları buraya JS ile eklenecek -->
+                </div>
+            </div>
+
+            <!-- Egzersiz Ekranı -->
+            <div id="exercise-screen" class="hidden">
+                <div class="flex justify-between items-start mb-4">
+                    <div>
+                        <h2 id="exercise-level-title" class="text-2xl font-bold text-blue-600 dark:text-blue-400"></h2>
+                        <p id="exercise-level-description" class="text-slate-500 mt-1"></p>
+                    </div>
+                    <button id="back-to-levels-btn" class="bg-slate-200 dark:bg-slate-700 px-4 py-2 rounded-lg font-semibold hover:bg-slate-300 dark:hover:bg-slate-600 transition-colors">Geri</button>
+                </div>
+                
+                <div class="bg-slate-100 dark:bg-slate-900/50 rounded-lg p-8 my-8 flex flex-col items-center justify-center min-h-[200px]">
+                    <p id="exercise-text" class="text-4xl md:text-5xl font-bold tracking-wider text-center"></p>
+                </div>
+
+                <div class="flex flex-col sm:flex-row items-center justify-between gap-4">
+                    <p id="exercise-progress-text" class="text-lg font-medium text-slate-500"></p>
+                    <div class="flex gap-4">
+                         <button id="listen-btn" class="bg-sky-500 text-white px-6 py-3 rounded-lg font-bold hover:bg-sky-600 transition-all shadow-md flex items-center gap-2">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><path d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07"></path></svg>
+                            Dinle
+                        </button>
+                        <button id="next-exercise-btn" class="bg-blue-600 text-white px-8 py-3 rounded-lg font-bold hover:bg-blue-700 transition-all shadow-lg">
+                            Pratik Yaptım
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tamamlama Ekranı -->
+            <div id="completion-screen" class="hidden text-center p-8">
+                <h2 class="text-3xl font-bold text-green-500">Tebrikler!</h2>
+                <p id="completion-text" class="mt-4 text-lg"></p>
+                 <svg class="mx-auto my-6 h-24 w-24 text-green-400" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg>
+                <button id="completion-back-btn" class="bg-blue-600 text-white px-8 py-3 rounded-lg font-bold hover:bg-blue-700 transition-all shadow-lg">Seviyelere Dön</button>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            // --- VERİ YAPISI ---
+            const levels = [
+                {
+                    title: "Seviye 1: Sesli Harfler",
+                    description: "Nefesinizi yavaşça vererek sesi başlatın.",
+                    exercises: ["hhhhaaaaa", "hhhheeeee", "hhhhooooo", "hhhhııııı", "hhhhüüüüü"]
+                },
+                {
+                    title: "Seviye 2: Yumuşak Ünsüzler",
+                    description: "Nefes akışını kesmeden sesi uzatın.",
+                    exercises: ["mmmmmmm", "nnnnnnnn", "ssssssss", "ffffffff", "vvvvvvvv"]
+                },
+                {
+                    title: "Seviye 3: Yumuşak Ünsüz + Sesli Harf",
+                    description: "Ünsüzden sesliye geçişi akıcı yapın.",
+                    exercises: ["mmmmaaaaa", "ssssseeeee", "fffffooooo", "llllliiiii", "nnnnnuuuuu"]
+                },
+                {
+                    title: "Seviye 4: Yumuşak Başlayan Kelimeler",
+                    description: "Kelimenin ilk hecesini uzatarak başlayın.",
+                    exercises: ["masa", "sen", "fare", "limon", "nine"]
+                },
+                {
+                    title: "Seviye 5: Patlamalı Ünsüzler",
+                    description: "Havayı patlatmadan, hafifçe sızdırın.",
+                    exercises: ["pa", "ba", "ta", "ka", "da"]
+                },
+                {
+                    title: "Seviye 6: Zorlayıcı Kelimeler",
+                    description: "Ağız pozisyonunu alıp havayı yavaşça bırakın.",
+                    exercises: ["kapı", "baba", "top", "dede", "çanta"]
+                },
+                {
+                    title: "Seviye 7: Kısa Cümleler",
+                    description: "Cümlenin ilk kelimesine yumuşak başlayın.",
+                    exercises: ["Mavi araba.", "Sarı çiçekler.", "Kapı kapalı.", "Dede geldi.", "Benim adım Ali."]
+                }
+            ];
+
+            // --- DOM ELEMENTLERİ ---
+            const levelSelectionScreen = document.getElementById('level-selection-screen');
+            const exerciseScreen = document.getElementById('exercise-screen');
+            const completionScreen = document.getElementById('completion-screen');
+            const levelGrid = document.getElementById('level-grid');
+            
+            // --- UYGULAMA DURUMU (STATE) ---
+            let currentLevelIndex = null;
+            let currentExerciseIndex = 0;
+            let userProgress = {};
+
+            // --- İKONLAR ---
+            const lockIcon = `<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-8 w-8 text-slate-400"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>`;
+            const playIcon = `<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-8 w-8 text-blue-500"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>`;
+            const checkIcon = `<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-8 w-8 text-green-500"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg>`;
+
+            // --- FONKSİYONLAR ---
+
+            function saveProgress() {
+                localStorage.setItem('akisAppProgress', JSON.stringify(userProgress));
+            }
+
+            function loadProgress() {
+                const savedProgress = localStorage.getItem('akisAppProgress');
+                if (savedProgress) {
+                    userProgress = JSON.parse(savedProgress);
+                } else {
+                    // Başlangıç durumu: Sadece ilk seviye açık
+                    userProgress = { 0: { status: 'unlocked' } };
+                }
+            }
+
+            function showScreen(screen) {
+                levelSelectionScreen.classList.add('hidden');
+                exerciseScreen.classList.add('hidden');
+                completionScreen.classList.add('hidden');
+                screen.classList.remove('hidden');
+            }
+
+            function renderLevelSelection() {
+                levelGrid.innerHTML = '';
+                levels.forEach((level, index) => {
+                    const progress = userProgress[index] || { status: 'locked' };
+                    let icon = lockIcon;
+                    let cardClasses = 'bg-slate-100 dark:bg-slate-700/50 cursor-not-allowed opacity-50';
+                    let isClickable = false;
+
+                    if (progress.status === 'unlocked') {
+                        icon = playIcon;
+                        cardClasses = 'bg-white dark:bg-slate-700 cursor-pointer';
+                        isClickable = true;
+                    } else if (progress.status === 'completed') {
+                        icon = checkIcon;
+                        cardClasses = 'bg-green-50 dark:bg-green-900/50 border-2 border-green-500 cursor-pointer';
+                        isClickable = true;
+                    }
+                    
+                    const card = document.createElement('div');
+                    card.className = `level-card p-6 rounded-xl flex flex-col justify-between items-start gap-4 ${cardClasses}`;
+                    card.innerHTML = `
+                        <div>
+                            <p class="text-sm font-bold text-slate-400 dark:text-slate-500">SEVİYE ${index + 1}</p>
+                            <h3 class="text-xl font-bold mt-1">${level.title}</h3>
+                        </div>
+                        ${icon}
+                    `;
+                    
+                    if (isClickable) {
+                        card.addEventListener('click', () => startLevel(index));
+                    }
+                    levelGrid.appendChild(card);
+                });
+            }
+
+            function startLevel(levelIndex) {
+                currentLevelIndex = levelIndex;
+                currentExerciseIndex = 0;
+                
+                document.getElementById('exercise-level-title').textContent = levels[currentLevelIndex].title;
+                document.getElementById('exercise-level-description').textContent = levels[currentLevelIndex].description;
+                
+                showExercise();
+                showScreen(exerciseScreen);
+            }
+            
+            function showExercise() {
+                const level = levels[currentLevelIndex];
+                const exercise = level.exercises[currentExerciseIndex];
+                document.getElementById('exercise-text').textContent = exercise;
+                document.getElementById('exercise-progress-text').textContent = `Egzersiz ${currentExerciseIndex + 1} / ${level.exercises.length}`;
+            }
+
+            function handleNextExercise() {
+                currentExerciseIndex++;
+                const level = levels[currentLevelIndex];
+                if (currentExerciseIndex >= level.exercises.length) {
+                    // Seviye tamamlandı
+                    userProgress[currentLevelIndex].status = 'completed';
+                    
+                    // Sonraki seviyenin kilidini aç
+                    if (currentLevelIndex + 1 < levels.length) {
+                        userProgress[currentLevelIndex + 1] = { status: 'unlocked' };
+                    }
+                    
+                    saveProgress();
+                    showCompletion();
+                } else {
+                    showExercise();
+                }
+            }
+            
+            function showCompletion() {
+                const completionText = document.getElementById('completion-text');
+                completionText.textContent = `'${levels[currentLevelIndex].title}' seviyesini başarıyla tamamladın!`;
+                showScreen(completionScreen);
+            }
+
+            function goBackToLevels() {
+                renderLevelSelection();
+                showScreen(levelSelectionScreen);
+            }
+            
+            // --- EVENT LISTENERS ---
+            document.getElementById('next-exercise-btn').addEventListener('click', handleNextExercise);
+            document.getElementById('back-to-levels-btn').addEventListener('click', goBackToLevels);
+            document.getElementById('completion-back-btn').addEventListener('click', goBackToLevels);
+
+            document.getElementById('listen-btn').addEventListener('click', () => {
+                const exerciseText = levels[currentLevelIndex].exercises[currentExerciseIndex];
+                const utterance = new SpeechSynthesisUtterance(exerciseText);
+                utterance.lang = 'tr-TR';
+                utterance.rate = 0.8;
+                speechSynthesis.speak(utterance);
+            });
+            
+            document.getElementById('reset-progress-btn').addEventListener('click', () => {
+                if (confirm('Tüm ilerlemeniz silinecek. Emin misiniz?')) {
+                    localStorage.removeItem('akisAppProgress');
+                    userProgress = {};
+                    initializeApp();
+                }
+            });
+
+            // --- UYGULAMA BAŞLANGICI ---
+            function initializeApp() {
+                loadProgress();
+                renderLevelSelection();
+                showScreen(levelSelectionScreen);
+            }
+
+            initializeApp();
+        });
+    </script>
+
+</body>
+</html>
